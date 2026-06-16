@@ -1027,7 +1027,261 @@ body {
     color: white;
 }
 
-/* Responsive Overrides */
+/* Header Actions Layout */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Theme Switch Toggle Styling */
+.theme-switch-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    margin-right: 0.5rem;
+    transition: var(--transition-smooth);
+}
+
+.theme-icon {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    transition: var(--transition-smooth);
+}
+
+.theme-icon.active {
+    color: var(--accent-cyan);
+    text-shadow: 0 0 8px rgba(6, 182, 212, 0.5);
+}
+
+body.light-theme .theme-icon#theme-light-icon.active {
+    color: var(--accent-orange);
+    text-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+}
+
+.theme-switch {
+    position: relative;
+    display: inline-block;
+    width: 38px;
+    height: 20px;
+}
+
+.theme-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.theme-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.1);
+    transition: .3s;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.theme-slider:before {
+    position: absolute;
+    content: "";
+    height: 14px;
+    width: 14px;
+    left: 2px;
+    bottom: 2px;
+    background-color: var(--text-primary);
+    transition: .3s;
+}
+
+input:checked + .theme-slider {
+    background-color: var(--accent-blue);
+}
+
+input:checked + .theme-slider:before {
+    transform: translateX(18px);
+}
+
+.theme-slider.round {
+    border-radius: 20px;
+}
+
+.theme-slider.round:before {
+    border-radius: 50%;
+}
+
+/* ==========================================================================
+   Light Mode Theme Variables Override
+   ========================================================================== */
+body.light-theme {
+    --bg-primary: #f8fafc;
+    --bg-secondary: #ffffff;
+    --glass-bg: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(15, 23, 42, 0.08);
+    --glass-highlight: rgba(15, 23, 42, 0.04);
+    
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    
+    --accent-blue: #1d4ed8;
+    --accent-cyan: #0e7490;
+    --accent-purple: #6d28d9;
+    --accent-green: #047857;
+    --accent-orange: #b45309;
+    --accent-red: #dc2626;
+}
+
+body.light-theme .glow-orb {
+    opacity: 0.12;
+}
+
+body.light-theme .logo-text h1 {
+    background: linear-gradient(135deg, #0f172a 40%, #4f46e5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body.light-theme .logo-wrapper {
+    background: rgba(15, 23, 42, 0.03);
+    border-color: rgba(15, 23, 42, 0.08);
+}
+
+body.light-theme #search-query {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(15, 23, 42, 0.1);
+    color: var(--text-primary);
+}
+
+body.light-theme #search-query:focus {
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 10px rgba(29, 78, 216, 0.15);
+}
+
+body.light-theme .filter-tag:hover:not(.active) {
+    background: rgba(15, 23, 42, 0.03);
+    color: var(--text-primary);
+}
+
+body.light-theme .filter-tag.active {
+    background: rgba(29, 78, 216, 0.08);
+    border-color: rgba(29, 78, 216, 0.2);
+    color: var(--text-primary);
+}
+
+body.light-theme .action-btn {
+    background: rgba(15, 23, 42, 0.03);
+    border-color: rgba(15, 23, 42, 0.06);
+    color: var(--text-secondary);
+}
+
+body.light-theme .action-btn:hover {
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--text-primary);
+}
+
+body.light-theme .card-content code {
+    background: rgba(15, 23, 42, 0.04);
+    color: #0f172a;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+body.light-theme .card-content strong {
+    color: #0f172a;
+}
+
+body.light-theme .card-content a {
+    color: var(--accent-blue);
+    border-bottom-color: rgba(29, 78, 216, 0.4);
+}
+
+body.light-theme .card-content a:hover {
+    color: var(--accent-cyan);
+    border-bottom-color: var(--accent-cyan);
+}
+
+body.light-theme .theme-switch-container {
+    background: rgba(15, 23, 42, 0.03);
+    border-color: rgba(15, 23, 42, 0.06);
+}
+
+body.light-theme .theme-slider {
+    background-color: rgba(15, 23, 42, 0.08);
+    border-color: rgba(15, 23, 42, 0.04);
+}
+
+body.light-theme .tweet-mockup {
+    background: #ffffff;
+    border-color: #e1e8ed;
+}
+
+body.light-theme .user-name {
+    color: #1c2733;
+}
+
+body.light-theme .user-handle {
+    color: #657786;
+}
+
+body.light-theme #tweet-text {
+    color: #1c2733;
+}
+
+body.light-theme .tweet-meta-attachment {
+    border-color: #e1e8ed;
+}
+
+body.light-theme .attachment-icon {
+    background: #f5f8fa;
+    border-right-color: #e1e8ed;
+    color: #657786;
+}
+
+body.light-theme .attachment-title {
+    color: #1c2733;
+}
+
+body.light-theme .attachment-domain {
+    color: #657786;
+}
+
+body.light-theme .progress-ring-bg {
+    stroke: rgba(0, 0, 0, 0.05);
+}
+
+body.light-theme .toast {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.08);
+    color: var(--text-primary);
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+}
+
+body.light-theme .skeleton-date {
+    background: rgba(15, 23, 42, 0.03);
+}
+
+body.light-theme .skeleton-card {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: rgba(15, 23, 42, 0.05);
+}
+
+body.light-theme .skeleton-date::after,
+body.light-theme .skeleton-card::after {
+    background: linear-gradient(90deg, 
+        transparent, 
+        rgba(15, 23, 42, 0.03) 50%, 
+        transparent
+    );
+}
+
+/* ==========================================================================
+   Responsive Overrides
+   ========================================================================== */
 @media (max-width: 1024px) {
     .main-content {
         grid-template-columns: 1fr;
@@ -1048,6 +1302,13 @@ body {
     }
     .header-actions {
         width: 100%;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    .theme-switch-container {
+        margin-right: 0;
+        width: 100%;
+        justify-content: center;
     }
     .btn {
         width: 100%;

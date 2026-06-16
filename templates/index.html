@@ -48,6 +48,18 @@
             </div>
             
             <div class="header-actions">
+                <div class="theme-switch-container">
+                    <i class="fa-solid fa-moon theme-icon active" id="theme-dark-icon" title="Dark Mode Active"></i>
+                    <label class="theme-switch" for="checkbox-theme" title="Toggle Theme">
+                        <input type="checkbox" id="checkbox-theme" />
+                        <span class="theme-slider round"></span>
+                    </label>
+                    <i class="fa-solid fa-sun theme-icon" id="theme-light-icon" title="Light Mode Active"></i>
+                </div>
+                <button id="btn-export" class="btn btn-secondary" title="Export Current View to CSV">
+                    <i class="fa-solid fa-file-csv"></i>
+                    <span>Export CSV</span>
+                </button>
                 <button id="btn-refresh" class="btn btn-primary" title="Refresh Release Notes">
                     <i class="fa-solid fa-arrows-rotate spinner-icon"></i>
                     <span>Refresh Feed</span>

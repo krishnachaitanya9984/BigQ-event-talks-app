@@ -6,11 +6,15 @@ let activeTweetItem = null;
 
 // DOM Elements
 const btnRefresh = document.getElementById('btn-refresh');
+const btnExport = document.getElementById('btn-export');
 const releasesFeed = document.getElementById('releases-feed');
 const emptyState = document.getElementById('empty-state');
 const warningBanner = document.getElementById('warning-banner');
 const warningText = document.getElementById('warning-text');
 const syncTime = document.getElementById('sync-time');
+const checkboxTheme = document.getElementById('checkbox-theme');
+const themeDarkIcon = document.getElementById('theme-dark-icon');
+const themeLightIcon = document.getElementById('theme-light-icon');
 
 // Search and Filter Elements
 const searchQuery = document.getElementById('search-query');
@@ -179,6 +183,9 @@ function renderFeed() {
                     <div class="card-meta">
                         <span class="badge badge-${cleanType}">${item.type}</span>
                         <div class="card-actions">
+                            <button class="action-btn btn-copy-content" title="Copy Update Content to Clipboard">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
                             <button class="action-btn btn-copy-link" data-link="${group.link}" title="Copy Link to Update">
                                 <i class="fa-solid fa-link"></i>
                             </button>
@@ -205,6 +212,18 @@ function renderFeed() {
                         showToast('Link copied to clipboard!', 'success');
                     }).catch(err => {
                         showToast('Could not copy link.', 'error');
+                    });
+                });
+
+                // Add Copy Content button listener
+                const btnCopyContent = card.querySelector('.btn-copy-content');
+                btnCopyContent.addEventListener('click', () => {
+                    const plainText = stripHtml(item.html);
+                    const textToCopy = `BigQuery Release Note (${group.date}) [${item.type}]:\n${plainText.trim()}`;
+                    navigator.clipboard.writeText(textToCopy).then(() => {
+                        showToast('Content copied to clipboard!', 'success');
+                    }).catch(err => {
+                        showToast('Could not copy content.', 'error');
                     });
                 });
 
@@ -419,12 +438,100 @@ styleSheet.innerText = `
 document.head.appendChild(styleSheet);
 
 /* ==========================================================================
-   5. App Startup Initialization
+   5. CSV Export Utility
+   ========================================================================== */
+
+function exportToCSV() {
+    if (releasesData.length === 0) {
+        showToast('No data to export.', 'warning');
+        return;
+    }
+    
+    let csvRows = [];
+    csvRows.push(['Date', 'Type', 'Content', 'Link']);
+    
+    let exportCount = 0;
+    releasesData.forEach(group => {
+        group.items.forEach(item => {
+            const matchesCategory = (activeFilter === 'all') || (item.type.toLowerCase() === activeFilter.toLowerCase());
+            const plainText = stripHtml(item.html);
+            const matchesSearch = searchKeyword === '' || 
+                                 plainText.toLowerCase().includes(searchKeyword) || 
+                                 item.type.toLowerCase().includes(searchKeyword);
+            
+            if (matchesCategory && matchesSearch) {
+                csvRows.push([group.date, item.type, plainText.trim(), group.link]);
+                exportCount++;
+            }
+        });
+    });
+    
+    if (exportCount === 0) {
+        showToast('No filtered items to export.', 'warning');
+        return;
+    }
+    
+    const csvContent = csvRows.map(row => 
+        row.map(val => `"${val.replace(/"/g, '""')}"`).join(',')
+    ).join('\r\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `bigquery_release_notes_${new Date().toISOString().slice(0,10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    showToast(`Exported ${exportCount} items to CSV.`, 'success');
+}
+
+/* ==========================================================================
+   6. Theme Switcher Utility
+   ========================================================================== */
+
+function initTheme() {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    
+    if (savedTheme === 'light') {
+        checkboxTheme.checked = true;
+        document.body.classList.add('light-theme');
+        themeDarkIcon.classList.remove('active');
+        themeLightIcon.classList.add('active');
+    } else {
+        checkboxTheme.checked = false;
+        document.body.classList.remove('light-theme');
+        themeDarkIcon.classList.add('active');
+        themeLightIcon.classList.remove('active');
+    }
+}
+
+checkboxTheme.addEventListener('change', (e) => {
+    if (e.target.checked) {
+        document.body.classList.add('light-theme');
+        themeDarkIcon.classList.remove('active');
+        themeLightIcon.classList.add('active');
+        localStorage.setItem('theme', 'light');
+        showToast('Light theme enabled.', 'info');
+    } else {
+        document.body.classList.remove('light-theme');
+        themeDarkIcon.classList.add('active');
+        themeLightIcon.classList.remove('active');
+        localStorage.setItem('theme', 'dark');
+        showToast('Dark theme enabled.', 'info');
+    }
+});
+
+/* ==========================================================================
+   7. App Startup Initialization
    ========================================================================== */
 
 btnRefresh.addEventListener('click', () => fetchReleases(true));
+btnExport.addEventListener('click', exportToCSV);
 
 // Initial load on page mount
 document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
     fetchReleases(false);
 });
