@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Pulse</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="shortcut icon" href="https://www.gstatic.com/images/branding/product/1x/bigquery_64dp.png" type="image/x-icon">
+</head>
+<body>
+    <div class="app-background">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar or Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-wrapper">
+                    <svg viewBox="0 0 24 24" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#grad-blue)" />
+                        <path d="M2 17L12 22L22 17M2 12L12 17L22 12" stroke="url(#grad-cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="grad-blue" x1="2" y1="2" x2="22" y2="12" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#4285F4"/>
+                                <stop offset="1" stop-color="#34A853"/>
+                            </linearGradient>
+                            <linearGradient id="grad-cyan" x1="2" y1="12" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#24c6dc"/>
+                                <stop offset="1" stop-color="#514a9d"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery Release Pulse</h1>
+                    <p>Real-time updates, insights, and social sharing for Google Cloud BigQuery</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <button id="btn-refresh" class="btn btn-primary" title="Refresh Release Notes">
+                    <i class="fa-solid fa-arrows-rotate spinner-icon"></i>
+                    <span>Refresh Feed</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Overview Panel -->
+        <section class="stats-panel">
+            <div class="stat-card" id="stat-total">
+                <div class="stat-icon"><i class="fa-solid fa-list-check"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Updates</span>
+                    <span class="stat-value">-</span>
+                </div>
+            </div>
+            <div class="stat-card" id="stat-features">
+                <div class="stat-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Features</span>
+                    <span class="stat-value">-</span>
+                </div>
+            </div>
+            <div class="stat-card" id="stat-issues">
+                <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Issues / Changes</span>
+                    <span class="stat-value">-</span>
+                </div>
+            </div>
+            <div class="stat-card" id="stat-last-sync">
+                <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Last Synchronized</span>
+                    <span class="stat-value" id="sync-time">Never</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Workspace Layout -->
+        <main class="main-content">
+            <!-- Filter Sidebar -->
+            <aside class="filter-sidebar">
+                <div class="sidebar-block">
+                    <h3><i class="fa-solid fa-magnifying-glass"></i> Search Updates</h3>
+                    <div class="search-input-wrapper">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="search-query" placeholder="Filter by keyword...">
+                    </div>
+                </div>
+
+                <div class="sidebar-block">
+                    <h3><i class="fa-solid fa-filter"></i> Category Filter</h3>
+                    <div class="filter-options">
+                        <button class="filter-tag active" data-filter="all">
+                            <i class="fa-solid fa-border-all"></i> All Categories
+                        </button>
+                        <button class="filter-tag" data-filter="Feature">
+                            <span class="dot dot-feature"></span> Features
+                        </button>
+                        <button class="filter-tag" data-filter="Issue">
+                            <span class="dot dot-issue"></span> Issues
+                        </button>
+                        <button class="filter-tag" data-filter="Deprecation">
+                            <span class="dot dot-deprecation"></span> Deprecations
+                        </button>
+                        <button class="filter-tag" data-filter="Changed">
+                            <span class="dot dot-changed"></span> Changes
+                        </button>
+                        <button class="filter-tag" data-filter="General">
+                            <span class="dot dot-general"></span> General / Other
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Release Notes List Container -->
+            <section class="feed-container">
+                <!-- Warning banner (initially hidden) -->
+                <div id="warning-banner" class="warning-banner" style="display: none;">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="warning-text"></span>
+                </div>
+
+                <!-- Feed Content -->
+                <div id="releases-feed">
+                    <!-- Skeleton loaders placeholder -->
+                    <div class="skeleton-feed">
+                        <div class="skeleton-date"></div>
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-date"></div>
+                        <div class="skeleton-card"></div>
+                    </div>
+                </div>
+                
+                <!-- Empty state placeholder -->
+                <div id="empty-state" class="empty-state" style="display: none;">
+                    <div class="empty-illustration">
+                        <i class="fa-solid fa-database-slash"></i>
+                    </div>
+                    <h2>No updates found</h2>
+                    <p>Try clearing your search filters or force refreshing the feed.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Twitter / X Tweet Composer Modal -->
+    <div id="tweet-modal" class="modal-overlay">
+        <div class="modal-card glass-panel">
+            <div class="modal-header">
+                <h2><i class="fa-brands fa-x-twitter"></i> Share Update on X</h2>
+                <button class="btn-close-modal" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Social Preview Card Mockup -->
+                <div class="tweet-mockup">
+                    <div class="tweet-mockup-header">
+                        <div class="tweet-avatar">
+                            <svg viewBox="0 0 24 24" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="12" cy="12" r="11" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+                                <path d="M12 4.5L5.5 8L12 11.5L18.5 8L12 4.5Z" fill="#3b82f6"/>
+                                <path d="M5.5 15.5L12 19L18.5 15.5M5.5 11.75L12 15.25L18.5 11.75" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="tweet-user-info">
+                            <span class="user-name">BigQuery Release Pulse</span>
+                            <span class="user-handle">@BigQueryPulse · Just now</span>
+                        </div>
+                    </div>
+                    
+                    <div class="tweet-content-wrapper">
+                        <textarea id="tweet-text" rows="6" placeholder="What's happening?"></textarea>
+                    </div>
+
+                    <!-- Meta Attachments -->
+                    <div class="tweet-meta-attachment">
+                        <div class="attachment-icon"><i class="fa-solid fa-link"></i></div>
+                        <div class="attachment-details">
+                            <span class="attachment-title">GCP Release Notes</span>
+                            <span class="attachment-domain">cloud.google.com</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="composer-options">
+                    <div class="tweet-options">
+                        <label class="option-checkbox">
+                            <input type="checkbox" id="opt-hashtags" checked>
+                            <span>Add Hashtags (#BigQuery #GoogleCloud)</span>
+                        </label>
+                        <label class="option-checkbox">
+                            <input type="checkbox" id="opt-link" checked>
+                            <span>Include Original Link</span>
+                        </label>
+                    </div>
+                    
+                    <div class="character-progress-container">
+                        <div class="progress-ring-wrapper">
+                            <svg class="progress-ring" width="36" height="36">
+                                <circle class="progress-ring-bg" stroke="rgba(255,255,255,0.08)" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                                <circle class="progress-ring-bar" id="char-progress-bar" stroke="#3b82f6" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                            </svg>
+                            <span class="char-count" id="char-count">280</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-cancel-tweet">Cancel</button>
+                <button class="btn btn-twitter" id="btn-post-tweet">
+                    <i class="fa-brands fa-x-twitter"></i> Post to X
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Main JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
